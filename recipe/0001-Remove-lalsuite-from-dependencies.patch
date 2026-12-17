@@ -1,0 +1,25 @@
+From a3491203b0455d4f7a98ed9011f3fd1e67106405 Mon Sep 17 00:00:00 2001
+From: Duncan Macleod <macleoddm@cardiff.ac.uk>
+Date: Thu, 17 Dec 2026 11:06:03 +0000
+Subject: [PATCH 1/2] Remove lalsuite from dependencies
+
+In conda-forge we can depend on the specific LALSuite subpackages, rather than brining in the whole thing
+---
+ pyproject.toml | 1 -
+ 1 file changed, 1 deletion(-)
+
+diff --git a/pyproject.toml b/pyproject.toml
+index 075fa2f..369d20e 100644
+--- a/pyproject.toml
++++ b/pyproject.toml
+@@ -56,7 +56,6 @@
+         "qnm",
+         "scri",
+         "pygsl_lite",
+-        "lalsuite",
+         "importlib_resources ; python_version < '3.10'",
+     ]
+ 
+-- 
+2.47.3
+

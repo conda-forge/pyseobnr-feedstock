@@ -4,8 +4,13 @@ context:
   name: pyseobnr
   version: 0.3.7
   # choose the oldest scipy possible, to maximise compatibility with user environments
-  scipy_version: "1.17"
-  scipy_version_v312: "1.13"
+  scipy_version: |
+    ${{
+      "1.18" if match(python, ">=3.15") else
+      "1.16" if match(python, ">=3.14") else
+      "1.14" if match(python, ">=3.13") else
+      "1.13"
+    }}
 
 package:
   name: ${{ name|lower }}
@@ -15,14 +20,16 @@ source:
   url: https://pypi.org/packages/source/${{ name[0] }}/${{ name }}/pyseobnr-${{ version }}.tar.gz
   sha256: a3125f4b7ba680bb0f0c64f6fc644e1ccb663805d78052b40803f30fd6bbb581
   patches:
-    - nolalsuite-in-pyproject.patch
+    # Hack out lalsuite in dependencies, we can use python-lal and python-lalsimulation instead
+    - 0001-Remove-lalsuite-from-dependencies.patch
+    # Backport https://git.ligo.org/waveforms/software/pyseobnr/-/merge_requests/144
+    - 0002-Fixup-numpy-conversion-to-float.patch
 
 build:
-  number: 1
+  number: 2
   script: ${{ PYTHON }} -m pip install . -vv --no-deps --no-build-isolation
   skip:
     - win
-    - match(python, ">=3.14")
 
 requirements:
   build:
@@ -35,17 +42,13 @@ requirements:
         - cython
         - numpy
         - python
-        - if: match(python, ">=3.13")
-          then: scipy ${{ scipy_version }}.*
-          else: scipy ${{ scipy_version_v312 }}.*
+        - scipy ${{ scipy_version }}.*
   host:
     - cython
     - numpy
     - pip
     - python
-    - if: match(python, ">=3.13")
-      then: scipy ${{ scipy_version }}.*
-      else: scipy ${{ scipy_version_v312 }}.*
+    - scipy ${{ scipy_version }}.*
     - setuptools
     - setuptools-scm >=3.4.3
     - wheel
@@ -72,9 +75,8 @@ tests:
         - pip
         - pytest
         - pandas
-        - pycbc
-        - if: match(python, "<3.11")
-          then: setuptools <82.0.0a0
+        - if: match(python, "<3.15")
+          then: pycbc
     script:
       - python -m pip show pyseobnr
       - python -m pytest test/ -ra
