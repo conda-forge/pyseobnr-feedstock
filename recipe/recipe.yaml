@@ -72,7 +72,7 @@ tests:
         - pip
         - pytest
         - pandas
-        - if: match(python, "<3.15")
+        - if: match(python, "<3.15") and not ppc64le
           then: pycbc
     script:
       - python -m pip show pyseobnr
