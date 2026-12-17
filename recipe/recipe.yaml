@@ -20,7 +20,10 @@ source:
   url: https://pypi.org/packages/source/${{ name[0] }}/${{ name }}/pyseobnr-${{ version }}.tar.gz
   sha256: a3125f4b7ba680bb0f0c64f6fc644e1ccb663805d78052b40803f30fd6bbb581
   patches:
-    - nolalsuite-in-pyproject.patch
+    # Hack out lalsuite in dependencies, we can use python-lal and python-lalsimulation instead
+    - 0001-Remove-lalsuite-from-dependencies.patch
+    # Backport https://git.ligo.org/waveforms/software/pyseobnr/-/merge_requests/144
+    - 0002-Fixup-numpy-conversion-to-float.patch
 
 build:
   number: 2
